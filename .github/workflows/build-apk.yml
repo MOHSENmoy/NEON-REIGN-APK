@@ -1,0 +1,76 @@
+name: Build NEON REIGN APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'NEON_REIGN_APK.zip'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout uploaded source
+        uses: actions/checkout@v4
+
+      - name: Extract game project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted
+          unzip -q NEON_REIGN_APK.zip -d extracted
+          echo "Extracted files:"
+          find extracted -maxdepth 3 -type f | head -100
+          WRAPPER="$(find extracted -type f -name gradlew -print -quit)"
+          if [ -n "$WRAPPER" ]; then
+            PROJECT_DIR="$(dirname "$WRAPPER")"
+            echo "USE_WRAPPER=true" >> "$GITHUB_ENV"
+          else
+            SETTINGS="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+            if [ -z "$SETTINGS" ]; then
+              echo "::error::No Gradle wrapper or settings.gradle found in uploaded ZIP."
+              exit 1
+            fi
+            PROJECT_DIR="$(dirname "$SETTINGS")"
+            echo "USE_WRAPPER=false" >> "$GITHUB_ENV"
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project: $PROJECT_DIR"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        if: env.USE_WRAPPER == 'false'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          if [ "$USE_WRAPPER" = "true" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Verify and upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEON-REIGN-latest-APK
+          path: |
+            **/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
