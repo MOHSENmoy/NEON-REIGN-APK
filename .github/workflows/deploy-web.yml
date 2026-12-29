@@ -24,11 +24,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Extract the exact uploaded 60fps ZIP
         shell: bash
         run: |
@@ -86,6 +81,11 @@ jobs:
           touch dist/.nojekyll
           echo "Published files:"
           find dist -maxdepth 3 -type f | sort | head -200
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
