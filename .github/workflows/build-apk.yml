@@ -15,11 +15,11 @@ jobs:
       - name: Checkout uploaded source
         uses: actions/checkout@v4
 
-      - name: Extract the newly uploaded 60fps game ZIP
+      - name: Extract the newly uploaded v4 game ZIP
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="NEON_REIGN_60fps.zip"
+          ZIP_FILE="NEON_REIGN_v4.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "::error::Expected newly uploaded file $ZIP_FILE was not found."
             echo "ZIP files in repository:"
