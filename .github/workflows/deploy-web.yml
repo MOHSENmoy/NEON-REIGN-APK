@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "NEON_REIGN_FINAL.zip"
+      - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
 permissions:
