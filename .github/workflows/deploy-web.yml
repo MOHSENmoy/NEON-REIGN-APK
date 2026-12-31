@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "NEON_REIGN_FINAL.zip"
-      - ".github/workflows/deploy-web.yml"
+      - "NEON_REIGN_FINAL_v2.zip"
   workflow_dispatch:
 
 permissions:
@@ -28,9 +27,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s NEON_REIGN_FINAL.zip || { echo "::error::Missing NEON_REIGN_FINAL.zip"; exit 1; }
+          ZIP_FILE="NEON_REIGN_FINAL_v2.zip"
+          test -s "$ZIP_FILE" || { echo "::error::Missing $ZIP_FILE"; exit 1; }
           mkdir -p source
-          unzip -q NEON_REIGN_FINAL.zip -d source
+          unzip -q -o "$ZIP_FILE" -d source
           WEB_ROOT="source/app/src/main/assets/www"
           test -s "$WEB_ROOT/index.html" || { echo "::error::Web game index.html not found at $WEB_ROOT"; exit 1; }
           test -s "$WEB_ROOT/js/ui/app.js"
@@ -39,7 +39,7 @@ jobs:
           mkdir -p dist
           cp -a "$WEB_ROOT/." dist/
           touch dist/.nojekyll
-          echo "Website files prepared directly from NEON_REIGN_FINAL.zip."
+          echo "Website files prepared directly from $ZIP_FILE."
           find dist -type f | wc -l
           du -sh dist
 
