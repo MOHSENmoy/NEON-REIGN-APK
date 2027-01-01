@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "NEON_REIGN_FINAL_v2.zip"
+      - "NEON_REIGN_FINAL_v4.zip"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="NEON_REIGN_FINAL_v2.zip"
+          ZIP_FILE="NEON_REIGN_FINAL_v4.zip"
           test -s "$ZIP_FILE" || { echo "::error::Missing $ZIP_FILE"; exit 1; }
           mkdir -p extracted
           unzip -q -o "$ZIP_FILE" -d extracted
@@ -76,7 +76,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NEON-REIGN-FINAL-V2-APK
+          name: NEON-REIGN-FINAL-V4-APK
           path: ${{ env.APK_PATH }}
           if-no-files-found: error
           retention-days: 14
